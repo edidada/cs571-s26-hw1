@@ -121,4 +121,4 @@ Finally, add, commit, and push your changed files to your GitHub Classroom repos
 
 **Important:** Gradescope expects everything to be within the `hw1` zip. If the file path is not prefixed with `hw1` as below, you will *not* pass the autograder. Other files such as figures and git files can be included, but are ignored by the autograding process.
 
-![A figure showing files are uploaded within a hw1 folder.](_assets/gradescope.png)
+![A figure showing files are uploaded within a hw1 folder.](_figures_/gradescope.png)

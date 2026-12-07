@@ -23,14 +23,21 @@ jobs:
           npm install --global @playwright/cli@0.1.1
           node "$(npm root -g)/@playwright/cli/node_modules/playwright/cli.js" install --with-deps chromium
           mkdir -p output/playwright
-      - name: File-based browser flow with explicit API fixture
+      - name: Browser flow with explicit API fixture
         run: |
+          python -m http.server 8765 --directory badger-mart > output/playwright/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8765/index.html > /dev/null; then break; fi
+            sleep 1
+          done
           playwright-cli open about:blank --browser chromium
           playwright-cli snapshot > output/playwright/initial-snapshot.txt
           python - <<'PY'
           from pathlib import Path
           source = Path('validation/browser.js').read_text(encoding='utf-8-sig')
-          source = source.replace('__ROOT__', (Path.cwd() / 'badger-mart').as_uri())
+          source = source.replace('__ROOT__', 'http://127.0.0.1:8765')
           Path('/tmp/hw1-browser.js').write_text(source)
           PY
           playwright-cli run-code "$(cat /tmp/hw1-browser.js)" | tee output/playwright/browser.log

@@ -22,9 +22,17 @@ table, th, td {
 
 /* TODO: Add your primary and secondary styling below! */
 .primary-button {
-
+  background-color: #9b1534;
+  color: white;
+  border: 2px solid #751028;
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.25rem;
 }
 
 .secondary-button {
-  
+  background-color: #f5edf0;
+  color: #571326;
+  border: 1px solid #9b1534;
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.25rem;
 }

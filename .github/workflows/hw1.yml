@@ -1,0 +1,44 @@
+name: CS571 HW1 browser verification
+on:
+  push:
+    branches: [edidada/cs571-hw1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser CLI
+        run: |
+          command -v npx
+          npm install --global @playwright/cli@0.1.1
+          npx --yes --package playwright@1.58.2 playwright install --with-deps chromium
+          mkdir -p output/playwright
+      - name: File-based browser flow with explicit API fixture
+        run: |
+          playwright-cli open about:blank --browser chromium
+          playwright-cli snapshot > output/playwright/initial-snapshot.txt
+          python - <<'PY'
+          from pathlib import Path
+          source = Path('validation/browser.js').read_text(encoding='utf-8-sig')
+          source = source.replace('__ROOT__', (Path.cwd() / 'badger-mart').as_uri())
+          Path('/tmp/hw1-browser.js').write_text(source)
+          PY
+          playwright-cli run-code "$(cat /tmp/hw1-browser.js)" | tee output/playwright/browser.log
+          grep -q HW1_BROWSER_CHECKS_PASSED output/playwright/browser.log
+          playwright-cli snapshot > output/playwright/final-snapshot.txt
+          playwright-cli close
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hw1-browser-evidence
+          path: output/playwright/

@@ -30,13 +30,13 @@ async (page) => {
   assert(await page.locator('main img').evaluate(img => img.complete && img.naturalWidth > 0 && img.alt.length > 0), 'accessible loaded bagel image');
   await page.screenshot({path: 'output/playwright/about.png', fullPage: true});
   await page.goto(`${root}/order.html`);
+  await page.evaluate(() => {
+    window.__testAlerts = [];
+    window.alert = message => window.__testAlerts.push(String(message));
+  });
   const dialog = async (selector, expected) => {
-    const pending = page.waitForEvent('dialog');
-    const click = page.locator(selector).click();
-    const d = await pending;
-    const actual = d.message();
-    await d.accept();
-    await click;
+    await page.locator(selector).click();
+    const actual = await page.evaluate(() => window.__testAlerts.pop());
     assert(actual === expected, `${selector}: ${expected}`);
   };
   for (const [id, quantity] of [['apple', '2'], ['bagel', '3'], ['coconut', '1']]) await page.locator(`#${id}-quantity`).fill(quantity);
@@ -60,6 +60,10 @@ async (page) => {
   await dialog('#btn-subtotal', 'Your subtotal is: $7.96');
   await page.screenshot({path: 'output/playwright/order.png', fullPage: true});
   await page.goto(`${root}/jobs.html`);
+  await page.evaluate(() => {
+    window.__testAlerts = [];
+    window.alert = message => window.__testAlerts.push(String(message));
+  });
   await dialog('input[type=submit]', 'Please select a job!');
   for (const job of ['cashier', 'stocker', 'janitor']) {
     await page.locator(`#${job}`).check();

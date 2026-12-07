@@ -41,7 +41,9 @@ jobs:
           Path('/tmp/hw1-browser.js').write_text(source)
           PY
           playwright-cli run-code "$(cat /tmp/hw1-browser.js)" | tee output/playwright/browser.log
+          grep -q '^### Result' output/playwright/browser.log
           grep -q HW1_BROWSER_CHECKS_PASSED output/playwright/browser.log
+          if grep -q '^### Error' output/playwright/browser.log; then exit 1; fi
           playwright-cli snapshot > output/playwright/final-snapshot.txt
           playwright-cli close
       - uses: actions/upload-artifact@v4

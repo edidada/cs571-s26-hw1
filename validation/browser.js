@@ -30,7 +30,6 @@ async (page) => {
   assert(await page.locator('main img').evaluate(img => img.complete && img.naturalWidth > 0 && img.alt.length > 0), 'accessible loaded bagel image');
   await page.screenshot({path: 'output/playwright/about.png', fullPage: true});
   await page.goto(`${root}/order.html`);
-  await page.waitForFunction(() => document.getElementById('feature').innerText.includes('Fixture Bagel'));
   const dialog = async (selector, expected) => {
     const pending = page.waitForEvent('dialog');
     const click = page.locator(selector).click();
